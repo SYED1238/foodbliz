@@ -1,26 +1,164 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --fb-ivory: #F5F0E7;
+  --fb-ivory-elevated: #FAF7F1;
+  --fb-cream: #EDE5D8;
+  --fb-cream-deep: #E3D8C6;
+  --fb-coral: #E66B50;
+  --fb-coral-hover: #D4583D;
+  --fb-amber: #F3B34F;
+  --fb-charcoal: #191817;
+  --fb-charcoal-soft: #262320;
+  --fb-ink: #24211E;
+  --fb-ink-muted: #5C544D;
+  --fb-ink-subtle: #82786F;
+  --fb-border: #DFD5C5;
+  --fb-border-dark: rgba(255, 255, 255, 0.12);
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-background: var(--fb-ivory);
+  --color-foreground: var(--fb-ink);
+  --color-ivory: var(--fb-ivory);
+  --color-ivory-elevated: var(--fb-ivory-elevated);
+  --color-cream: var(--fb-cream);
+  --color-coral: var(--fb-coral);
+  --color-amber: var(--fb-amber);
+  --color-charcoal: var(--fb-charcoal);
+  --color-ink: var(--fb-ink);
+  --color-ink-muted: var(--fb-ink-muted);
+  --font-display: var(--font-plus-jakarta), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html {
+  scroll-behavior: smooth;
+  background-color: var(--fb-ivory);
+  color: var(--fb-ink);
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background-color: var(--fb-ivory);
+  color: var(--fb-ink);
+  font-family: var(--font-sans);
+  overflow-x: hidden;
+}
+
+::selection {
+  background-color: var(--fb-coral);
+  color: var(--fb-ivory-elevated);
+}
+
+/* Signature FoodBliz Gradients */
+.fb-strip-gradient {
+  background: linear-gradient(
+    95deg,
+    #191817 0%,
+    #281E1A 34%,
+    #B64D36 68%,
+    #E66B50 86%,
+    #F3B34F 100%
+  );
+}
+
+.fb-dark-coral-gradient {
+  background: linear-gradient(
+    102deg,
+    #191817 0%,
+    #261D1A 42%,
+    #C65239 82%,
+    #E66B50 100%
+  );
+}
+
+.fb-amber-coral-gradient {
+  background: linear-gradient(
+    145deg,
+    #F5BE62 0%,
+    #F3B34F 48%,
+    #EA8152 100%
+  );
+}
+
+.fb-cta-gradient {
+  background:
+    radial-gradient(circle at 86% 24%, rgba(243, 179, 79, 0.28) 0%, transparent 45%),
+    radial-gradient(circle at 18% 85%, rgba(230, 107, 80, 0.34) 0%, transparent 48%),
+    linear-gradient(135deg, #191817 0%, #241D1A 55%, #191817 100%);
+}
+
+/* Restrained Editorial Animations */
+.fb-reveal {
+  opacity: 0;
+  transform: translateY(20px);
+  transition:
+    opacity 700ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 700ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.fb-reveal[data-visible="true"] {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.fb-hover-card {
+  transition:
+    transform 420ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 420ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 300ms ease;
+}
+
+.fb-hover-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 24px 48px -20px rgba(25, 24, 23, 0.14);
+}
+
+.fb-image-zoom {
+  transition: transform 700ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.group:hover .fb-image-zoom {
+  transform: scale(1.035);
+}
+
+@keyframes fbPulseSoft {
+  0%, 100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.45;
+    transform: scale(1.25);
+  }
+}
+
+.fb-pulse-dot {
+  animation: fbPulseSoft 2.4s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .fb-reveal {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+
+  .fb-hover-card,
+  .fb-image-zoom {
+    transition: none;
+  }
+
+  .fb-hover-card:hover,
+  .group:hover .fb-image-zoom {
+    transform: none;
+  }
+
+  .fb-pulse-dot {
+    animation: none;
+  }
 }

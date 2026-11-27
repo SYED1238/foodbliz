@@ -1,0 +1,11 @@
+<svg width="64" height="64" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <rect width="64" height="64" rx="18" fill="#191817"/>
+  <path d="M16 40C16 30.0589 24.0589 22 34 22C41.8948 22 48.6004 27.0815 51.0289 34.1558" stroke="#F3B34F" stroke-width="3.2" stroke-linecap="round"/>
+  <path d="M35.5 13L21.5 34.5H32L27.5 51L43.5 29H32.5L35.5 13Z" fill="url(#boltGrad)"/>
+  <defs>
+    <linearGradient id="boltGrad" x1="21.5" y1="13" x2="43.5" y2="51" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#F3B34F"/>
+      <stop offset="1" stop-color="#E66B50"/>
+    </linearGradient>
+  </defs>
+</svg>
