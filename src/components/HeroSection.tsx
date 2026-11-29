@@ -5,12 +5,9 @@ import Image from "next/image";
 import { ArrowDownRight, Calendar, Sparkles } from "lucide-react";
 import { SectionContainer } from "./SectionContainer";
 import { Reveal } from "./Reveal";
+import { FOODBLIZ_WHATSAPP_URL } from "@/data/foodbliz";
 
-interface HeroSectionProps {
-  onOpenDemo: () => void;
-}
-
-export function HeroSection({ onOpenDemo }: HeroSectionProps) {
+export function HeroSection() {
   return (
     <SectionContainer id="home" className="pt-3 pb-4 sm:pt-10 sm:pb-8 lg:pt-12 lg:pb-10">
       <div className="grid grid-cols-1 items-center gap-6 sm:gap-10 lg:grid-cols-12 lg:gap-12">
@@ -47,14 +44,15 @@ export function HeroSection({ onOpenDemo }: HeroSectionProps) {
                 Explore FoodBliz
               </a>
 
-              <button
-                type="button"
-                onClick={onOpenDemo}
+              <a
+                href={FOODBLIZ_WHATSAPP_URL}
+                target="_blank"
+                rel="noopener noreferrer"
                 className="inline-flex min-h-[48px] cursor-pointer items-center justify-center gap-2 rounded-full border border-[#DFD5C5] bg-[#EDE5D8] px-6 py-3 text-[14px] font-semibold text-[#191817] transition-all duration-200 hover:-translate-y-0.5 hover:border-[#C9B9A2] hover:bg-[#E5DAC8] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#191817]"
               >
                 <Calendar className="h-4 w-4 text-[#E66B50]" aria-hidden="true" />
                 <span>Book a Demo</span>
-              </button>
+              </a>
 
               <a
                 href="#solutions"

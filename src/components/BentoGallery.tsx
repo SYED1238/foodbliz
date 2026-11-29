@@ -5,12 +5,9 @@ import Image from "next/image";
 import { ArrowUpRight, Bike, ChefHat, Globe, Sparkles } from "lucide-react";
 import { SectionContainer } from "./SectionContainer";
 import { Reveal } from "./Reveal";
+import { FOODBLIZ_WHATSAPP_URL } from "@/data/foodbliz";
 
-interface BentoGalleryProps {
-  onOpenDemo: () => void;
-}
-
-export function BentoGallery({ onOpenDemo }: BentoGalleryProps) {
+export function BentoGallery() {
   return (
     <SectionContainer id="features" className="py-10 sm:py-20 lg:py-24">
       <Reveal>
@@ -151,14 +148,15 @@ export function BentoGallery({ onOpenDemo }: BentoGalleryProps) {
               </div>
 
               <div className="mt-3 sm:mt-6">
-                <button
-                  type="button"
-                  onClick={onOpenDemo}
+                <a
+                  href={FOODBLIZ_WHATSAPP_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
                   className="inline-flex cursor-pointer items-center gap-1 rounded-full bg-[#191817] px-3 py-1.5 text-[10.5px] font-semibold text-[#FAF7F1] transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#2E2A27] sm:gap-1.5 sm:px-5 sm:py-2.5 sm:text-[13px]"
                 >
                   <span>Book a Demo</span>
                   <ArrowUpRight className="h-3 w-3 text-[#F3B34F] sm:h-3.5 sm:w-3.5" aria-hidden="true" />
-                </button>
+                </a>
               </div>
             </article>
           </Reveal>

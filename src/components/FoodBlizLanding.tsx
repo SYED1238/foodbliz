@@ -11,7 +11,6 @@ import { WhyFoodBliz } from "./WhyFoodBliz";
 import { HowItWorks } from "./HowItWorks";
 import { FinalCta } from "./FinalCta";
 import { Footer } from "./Footer";
-import { DemoRequestModal } from "./DemoRequestModal";
 import { PortalAccessModal } from "./PortalAccessModal";
 
 function AuthQueryListener({
@@ -39,7 +38,6 @@ function AuthQueryListener({
 }
 
 export function FoodBlizLanding() {
-  const [demoOpen, setDemoOpen] = useState(false);
   const [loginOpen, setLoginOpen] = useState(false);
   const [loginInitialError, setLoginInitialError] = useState<string | null>(
     null
@@ -61,27 +59,20 @@ export function FoodBlizLanding() {
         />
       </Suspense>
 
-      <Navbar
-        onOpenLogin={handleOpenLogin}
-        onOpenDemo={() => setDemoOpen(true)}
-      />
+      <Navbar onOpenLogin={handleOpenLogin} />
 
       <main>
-        <HeroSection onOpenDemo={() => setDemoOpen(true)} />
+        <HeroSection />
         <ValueStrip />
-        <BentoGallery onOpenDemo={() => setDemoOpen(true)} />
+        <BentoGallery />
         <ConnectedExperiences />
-        <WhyFoodBliz onOpenDemo={() => setDemoOpen(true)} />
+        <WhyFoodBliz />
         <HowItWorks />
-        <FinalCta onOpenDemo={() => setDemoOpen(true)} />
+        <FinalCta />
       </main>
 
-      <Footer
-        onOpenDemo={() => setDemoOpen(true)}
-        onOpenLogin={handleOpenLogin}
-      />
+      <Footer onOpenLogin={handleOpenLogin} />
 
-      <DemoRequestModal open={demoOpen} onClose={() => setDemoOpen(false)} />
       <PortalAccessModal
         open={loginOpen}
         initialError={loginInitialError}

@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
   ArrowLeft,
+  Compass,
   Download,
   ExternalLink,
   Eye,
@@ -36,8 +37,9 @@ import type {
   RestaurantRow,
 } from "@/lib/supabase/database.types";
 import { AssetPreviewModal } from "./AssetPreviewModal";
+import { PortalsGuideView } from "./guide/PortalsGuideView";
 
-type PortalSectionId = "overview" | AssetCategoryId;
+type PortalSectionId = "overview" | AssetCategoryId | "portals_guide";
 
 interface ClientPortalViewProps {
   profile: ProfileRow;
@@ -59,6 +61,8 @@ function getCategoryIcon(category: PortalSectionId) {
       return QrCode;
     case "documents":
       return FileText;
+    case "portals_guide":
+      return Compass;
   }
 }
 
@@ -95,7 +99,11 @@ export function ClientPortalView({
   const visibleAssets = useMemo(() => {
     const q = search.trim().toLowerCase();
     return restaurantAssets.filter((asset) => {
-      if (activeTab !== "overview" && asset.category !== activeTab) {
+      if (
+        activeTab !== "overview" &&
+        activeTab !== "portals_guide" &&
+        asset.category !== activeTab
+      ) {
         return false;
       }
       if (!q) return true;
@@ -107,13 +115,18 @@ export function ClientPortalView({
     });
   }, [restaurantAssets, activeTab, search]);
 
-  const navItems: { id: PortalSectionId; label: string; count?: number }[] = [
+  const navItems: {
+    id: PortalSectionId;
+    label: string;
+    count?: number | string;
+  }[] = [
     { id: "overview", label: "Overview", count: restaurantAssets.length },
     ...ASSET_CATEGORIES.map((cat) => ({
       id: cat.id,
       label: cat.clientLabel,
       count: restaurantAssets.filter((a) => a.category === cat.id).length,
     })),
+    { id: "portals_guide", label: "Portals Guide", count: 3 },
   ];
 
   const handleLogout = async () => {
@@ -356,192 +369,205 @@ export function ClientPortalView({
 
           {/* Content Area */}
           <main className="space-y-6 lg:col-span-9">
-            {/* Overview Category Quick-Cards */}
-            {activeTab === "overview" && (
-              <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-5">
-                {ASSET_CATEGORIES.map((cat) => {
-                  const Icon = getCategoryIcon(cat.id);
-                  const count = restaurantAssets.filter(
-                    (a) => a.category === cat.id
-                  ).length;
-
-                  return (
-                    <button
-                      key={cat.id}
-                      type="button"
-                      onClick={() => setActiveTab(cat.id)}
-                      className="fb-hover-card flex cursor-pointer flex-col justify-between rounded-[22px] border border-[#DFD5C5] bg-[#FAF7F1] p-4 text-left"
-                    >
-                      <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#EDE5D8] text-[#E66B50]">
-                        <Icon className="h-4.5 w-4.5" />
-                      </div>
-                      <div className="mt-3">
-                        <p className="font-display text-[13.5px] font-bold text-[#191817]">
-                          {cat.clientLabel}
-                        </p>
-                        <p className="mt-0.5 text-[12px] text-[#5C544D]">
-                          {count} item{count === 1 ? "" : "s"}
-                        </p>
-                      </div>
-                    </button>
-                  );
-                })}
-              </div>
-            )}
-
-            {/* Search & Section Heading */}
-            <div className="flex flex-col justify-between gap-3 rounded-[24px] border border-[#DFD5C5] bg-[#FAF7F1] p-4 sm:flex-row sm:items-center">
-              <div>
-                {activeTab !== "overview" && (
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setActiveTab("overview");
-                      setSearch("");
-                    }}
-                    className="mb-2.5 inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-[#DFD5C5] bg-[#F5F0E7] px-3 py-1.5 text-[12px] font-semibold text-[#191817] transition-colors hover:bg-[#EDE5D8]"
-                  >
-                    <ArrowLeft className="h-3.5 w-3.5 text-[#E66B50]" />
-                    <span>Back to Overview</span>
-                  </button>
-                )}
-                <h2 className="font-display text-[19px] font-extrabold text-[#191817]">
-                  {activeTab === "overview"
-                    ? "All Deliverables & Links"
-                    : ASSET_CATEGORY_MAP[activeTab].clientLabel}
-                </h2>
-                <p className="text-[12.5px] text-[#5C544D]">
-                  {activeTab === "overview"
-                    ? "View, preview, open, or download your authorized restaurant resources."
-                    : ASSET_CATEGORY_MAP[activeTab].description}
-                </p>
-              </div>
-
-              <div className="relative w-full sm:w-64">
-                <Search className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-[#82786F]" />
-                <input
-                  type="search"
-                  value={search}
-                  onChange={(e) => setSearch(e.target.value)}
-                  placeholder="Search your assets..."
-                  className="w-full rounded-full border border-[#DFD5C5] bg-[#F5F0E7] py-2 pr-4 pl-10 text-[13px] text-[#191817] focus:border-[#E66B50] focus:outline-none"
-                />
-              </div>
-            </div>
-
-            {/* Asset Cards Grid */}
-            {visibleAssets.length === 0 ? (
-              <div className="rounded-[28px] border border-dashed border-[#DFD5C5] bg-[#FAF7F1] p-12 text-center">
-                <p className="font-display text-[17px] font-bold text-[#191817]">
-                  No assets available in this section yet
-                </p>
-                <p className="mt-1.5 text-[13.5px] text-[#5C544D]">
-                  When FoodBliz adds files or links to this category for{" "}
-                  {activeRestaurant.name}, they will appear here automatically.
-                </p>
-              </div>
+            {activeTab === "portals_guide" ? (
+              <PortalsGuideView
+                restaurant={activeRestaurant}
+                assets={restaurantAssets}
+                onBackToOverview={() => {
+                  setActiveTab("overview");
+                  setSearch("");
+                }}
+              />
             ) : (
-              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                {visibleAssets.map((asset) => {
-                  const cat =
-                    ASSET_CATEGORY_MAP[asset.category as AssetCategoryId];
-                  const Icon = getCategoryIcon(
-                    (asset.category as AssetCategoryId) || "documents"
-                  );
-                  const canPreview =
-                    asset.source_type === "storage_file" &&
-                    (isPreviewableImage(asset.mime_type, asset.file_name) ||
-                      isPreviewablePdf(asset.mime_type, asset.file_name) ||
-                      (asset.mime_type ?? "").startsWith("video/"));
+              <>
+                {/* Overview Category Quick-Cards */}
+                {activeTab === "overview" && (
+                  <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-5">
+                    {ASSET_CATEGORIES.map((cat) => {
+                      const Icon = getCategoryIcon(cat.id);
+                      const count = restaurantAssets.filter(
+                        (a) => a.category === cat.id
+                      ).length;
 
-                  return (
-                    <article
-                      key={asset.id}
-                      className="fb-hover-card flex flex-col justify-between rounded-[26px] border border-[#DFD5C5] bg-[#FAF7F1] p-5"
-                    >
-                      <div>
-                        <div className="flex items-start justify-between gap-3">
-                          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-[#EDE5D8] text-[#E66B50]">
-                            <Icon className="h-5 w-5" />
+                      return (
+                        <button
+                          key={cat.id}
+                          type="button"
+                          onClick={() => setActiveTab(cat.id)}
+                          className="fb-hover-card flex cursor-pointer flex-col justify-between rounded-[22px] border border-[#DFD5C5] bg-[#FAF7F1] p-4 text-left"
+                        >
+                          <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#EDE5D8] text-[#E66B50]">
+                            <Icon className="h-4.5 w-4.5" />
                           </div>
+                          <div className="mt-3">
+                            <p className="font-display text-[13.5px] font-bold text-[#191817]">
+                              {cat.clientLabel}
+                            </p>
+                            <p className="mt-0.5 text-[12px] text-[#5C544D]">
+                              {count} item{count === 1 ? "" : "s"}
+                            </p>
+                          </div>
+                        </button>
+                      );
+                    })}
+                  </div>
+                )}
 
-                          <div className="flex flex-wrap justify-end gap-1.5">
-                            <span className="rounded-full bg-[#EDE5D8] px-2.5 py-0.5 text-[10.5px] font-semibold text-[#191817]">
-                              {cat?.clientLabel ?? asset.category}
-                            </span>
-                            {asset.asset_subtype && (
-                              <span className="rounded-full bg-[#E66B50]/12 px-2.5 py-0.5 text-[10.5px] font-semibold text-[#C84F36]">
-                                {asset.asset_subtype}
-                              </span>
+                {/* Search & Section Heading */}
+                <div className="flex flex-col justify-between gap-3 rounded-[24px] border border-[#DFD5C5] bg-[#FAF7F1] p-4 sm:flex-row sm:items-center">
+                  <div>
+                    {activeTab !== "overview" && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setActiveTab("overview");
+                          setSearch("");
+                        }}
+                        className="mb-2.5 inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-[#DFD5C5] bg-[#F5F0E7] px-3 py-1.5 text-[12px] font-semibold text-[#191817] transition-colors hover:bg-[#EDE5D8]"
+                      >
+                        <ArrowLeft className="h-3.5 w-3.5 text-[#E66B50]" />
+                        <span>Back to Overview</span>
+                      </button>
+                    )}
+                    <h2 className="font-display text-[19px] font-extrabold text-[#191817]">
+                      {activeTab === "overview"
+                        ? "All Deliverables & Links"
+                        : ASSET_CATEGORY_MAP[activeTab].clientLabel}
+                    </h2>
+                    <p className="text-[12.5px] text-[#5C544D]">
+                      {activeTab === "overview"
+                        ? "View, preview, open, or download your authorized restaurant resources."
+                        : ASSET_CATEGORY_MAP[activeTab].description}
+                    </p>
+                  </div>
+
+                  <div className="relative w-full sm:w-64">
+                    <Search className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-[#82786F]" />
+                    <input
+                      type="search"
+                      value={search}
+                      onChange={(e) => setSearch(e.target.value)}
+                      placeholder="Search your assets..."
+                      className="w-full rounded-full border border-[#DFD5C5] bg-[#F5F0E7] py-2 pr-4 pl-10 text-[13px] text-[#191817] focus:border-[#E66B50] focus:outline-none"
+                    />
+                  </div>
+                </div>
+
+                {/* Asset Cards Grid */}
+                {visibleAssets.length === 0 ? (
+                  <div className="rounded-[28px] border border-dashed border-[#DFD5C5] bg-[#FAF7F1] p-12 text-center">
+                    <p className="font-display text-[17px] font-bold text-[#191817]">
+                      No assets available in this section yet
+                    </p>
+                    <p className="mt-1.5 text-[13.5px] text-[#5C544D]">
+                      When FoodBliz adds files or links to this category for{" "}
+                      {activeRestaurant.name}, they will appear here automatically.
+                    </p>
+                  </div>
+                ) : (
+                  <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                    {visibleAssets.map((asset) => {
+                      const cat =
+                        ASSET_CATEGORY_MAP[asset.category as AssetCategoryId];
+                      const Icon = getCategoryIcon(
+                        (asset.category as AssetCategoryId) || "documents"
+                      );
+                      const canPreview =
+                        asset.source_type === "storage_file" &&
+                        (isPreviewableImage(asset.mime_type, asset.file_name) ||
+                          isPreviewablePdf(asset.mime_type, asset.file_name) ||
+                          (asset.mime_type ?? "").startsWith("video/"));
+
+                      return (
+                        <article
+                          key={asset.id}
+                          className="fb-hover-card flex flex-col justify-between rounded-[26px] border border-[#DFD5C5] bg-[#FAF7F1] p-5"
+                        >
+                          <div>
+                            <div className="flex items-start justify-between gap-3">
+                              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-[#EDE5D8] text-[#E66B50]">
+                                <Icon className="h-5 w-5" />
+                              </div>
+
+                              <div className="flex flex-wrap justify-end gap-1.5">
+                                <span className="rounded-full bg-[#EDE5D8] px-2.5 py-0.5 text-[10.5px] font-semibold text-[#191817]">
+                                  {cat?.clientLabel ?? asset.category}
+                                </span>
+                                {asset.asset_subtype && (
+                                  <span className="rounded-full bg-[#E66B50]/12 px-2.5 py-0.5 text-[10.5px] font-semibold text-[#C84F36]">
+                                    {asset.asset_subtype}
+                                  </span>
+                                )}
+                              </div>
+                            </div>
+
+                            <h3 className="mt-4 font-display text-[18px] font-extrabold tracking-[-0.015em] text-[#191817]">
+                              {asset.name}
+                            </h3>
+
+                            {asset.description && (
+                              <p className="mt-1.5 text-[13.5px] leading-relaxed text-[#5C544D]">
+                                {asset.description}
+                              </p>
                             )}
-                          </div>
-                        </div>
 
-                        <h3 className="mt-4 font-display text-[18px] font-extrabold tracking-[-0.015em] text-[#191817]">
-                          {asset.name}
-                        </h3>
-
-                        {asset.description && (
-                          <p className="mt-1.5 text-[13.5px] leading-relaxed text-[#5C544D]">
-                            {asset.description}
-                          </p>
-                        )}
-
-                        <div className="mt-3.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-[12px] text-[#82786F]">
-                          <span>
-                            Added{" "}
-                            {new Date(asset.created_at).toLocaleDateString()}
-                          </span>
-                          {asset.source_type === "storage_file" &&
-                            asset.file_size_bytes && (
+                            <div className="mt-3.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-[12px] text-[#82786F]">
                               <span>
-                                · {formatFileSize(asset.file_size_bytes)}
+                                Added{" "}
+                                {new Date(asset.created_at).toLocaleDateString()}
                               </span>
-                            )}
-                          {asset.source_type === "external_url" && (
-                            <span>· Direct Web Link</span>
-                          )}
-                        </div>
-                      </div>
+                              {asset.source_type === "storage_file" &&
+                                asset.file_size_bytes && (
+                                  <span>
+                                    · {formatFileSize(asset.file_size_bytes)}
+                                  </span>
+                                )}
+                              {asset.source_type === "external_url" && (
+                                <span>· Direct Web Link</span>
+                              )}
+                            </div>
+                          </div>
 
-                      <div className="mt-5 flex flex-wrap items-center gap-2 border-t border-[#DFD5C5] pt-4">
-                        {asset.source_type === "external_url" &&
-                        asset.external_url ? (
-                          <a
-                            href={asset.external_url}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="inline-flex min-h-[40px] flex-1 items-center justify-center gap-2 rounded-full bg-[#191817] px-4 py-2 text-[13px] font-semibold text-[#FAF7F1] transition-colors hover:bg-[#2E2A27]"
-                          >
-                            <span>Open Link</span>
-                            <ExternalLink className="h-3.5 w-3.5 text-[#F3B34F]" />
-                          </a>
-                        ) : (
-                          <>
-                            {canPreview && (
-                              <button
-                                type="button"
-                                onClick={() => setPreviewAsset(asset)}
-                                className="inline-flex min-h-[40px] cursor-pointer items-center justify-center gap-1.5 rounded-full border border-[#DFD5C5] bg-[#F5F0E7] px-4 py-2 text-[13px] font-semibold text-[#191817] transition-colors hover:bg-[#EDE5D8]"
+                          <div className="mt-5 flex flex-wrap items-center gap-2 border-t border-[#DFD5C5] pt-4">
+                            {asset.source_type === "external_url" &&
+                            asset.external_url ? (
+                              <a
+                                href={asset.external_url}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="inline-flex min-h-[40px] flex-1 items-center justify-center gap-2 rounded-full bg-[#191817] px-4 py-2 text-[13px] font-semibold text-[#FAF7F1] transition-colors hover:bg-[#2E2A27]"
                               >
-                                <Eye className="h-3.5 w-3.5" />
-                                <span>Preview</span>
-                              </button>
+                                <span>Open Link</span>
+                                <ExternalLink className="h-3.5 w-3.5 text-[#F3B34F]" />
+                              </a>
+                            ) : (
+                              <>
+                                {canPreview && (
+                                  <button
+                                    type="button"
+                                    onClick={() => setPreviewAsset(asset)}
+                                    className="inline-flex min-h-[40px] cursor-pointer items-center justify-center gap-1.5 rounded-full border border-[#DFD5C5] bg-[#F5F0E7] px-4 py-2 text-[13px] font-semibold text-[#191817] transition-colors hover:bg-[#EDE5D8]"
+                                  >
+                                    <Eye className="h-3.5 w-3.5" />
+                                    <span>Preview</span>
+                                  </button>
+                                )}
+                                <a
+                                  href={`/api/assets/${asset.id}/url?mode=download&redirect=1`}
+                                  className="inline-flex min-h-[40px] flex-1 items-center justify-center gap-2 rounded-full bg-[#E66B50] px-4 py-2 text-[13px] font-semibold text-[#FAF7F1] transition-colors hover:bg-[#D4583D]"
+                                >
+                                  <Download className="h-3.5 w-3.5" />
+                                  <span>Download</span>
+                                </a>
+                              </>
                             )}
-                            <a
-                              href={`/api/assets/${asset.id}/url?mode=download&redirect=1`}
-                              className="inline-flex min-h-[40px] flex-1 items-center justify-center gap-2 rounded-full bg-[#E66B50] px-4 py-2 text-[13px] font-semibold text-[#FAF7F1] transition-colors hover:bg-[#D4583D]"
-                            >
-                              <Download className="h-3.5 w-3.5" />
-                              <span>Download</span>
-                            </a>
-                          </>
-                        )}
-                      </div>
-                    </article>
-                  );
-                })}
-              </div>
+                          </div>
+                        </article>
+                      );
+                    })}
+                  </div>
+                )}
+              </>
             )}
           </main>
         </div>

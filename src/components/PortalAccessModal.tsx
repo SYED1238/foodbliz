@@ -1,21 +1,8 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useEffect } from "react";
 import Link from "next/link";
-import {
-  Bike,
-  CheckCircle2,
-  ChefHat,
-  Info,
-  LayoutDashboard,
-  LogOut,
-  X,
-} from "lucide-react";
-import {
-  preparePortalAccessPreview,
-  type PortalKind,
-  type PortalLookupPreviewResult,
-} from "@/lib/integrations";
+import { CheckCircle2, LogOut, X } from "lucide-react";
 import { useAuth } from "./AuthProvider";
 import { GoogleSignInButton } from "./GoogleSignInButton";
 
@@ -24,32 +11,6 @@ interface PortalAccessModalProps {
   initialError?: string | null;
   onClose: () => void;
 }
-
-const PORTALS: {
-  id: PortalKind;
-  label: string;
-  description: string;
-  icon: React.ReactNode;
-}[] = [
-  {
-    id: "owner",
-    label: "Owner Dashboard",
-    description: "Restaurant operations & settings",
-    icon: <LayoutDashboard className="h-4 w-4" aria-hidden="true" />,
-  },
-  {
-    id: "kitchen",
-    label: "Kitchen Portal",
-    description: "Incoming orders & preparation",
-    icon: <ChefHat className="h-4 w-4" aria-hidden="true" />,
-  },
-  {
-    id: "rider",
-    label: "Rider Portal",
-    description: "Assigned deliveries & dispatch",
-    icon: <Bike className="h-4 w-4" aria-hidden="true" />,
-  },
-];
 
 export function PortalAccessModal({
   open,
@@ -64,13 +25,6 @@ export function PortalAccessModal({
     signInWithGoogle,
     signOut,
   } = useAuth();
-
-  const [selectedPortal, setSelectedPortal] = useState<PortalKind>("owner");
-  const [partnerCode, setPartnerCode] = useState("");
-  const [error, setError] = useState<string | null>(null);
-  const [preview, setPreview] = useState<PortalLookupPreviewResult | null>(
-    null
-  );
 
   useEffect(() => {
     if (!open) return;
@@ -92,21 +46,8 @@ export function PortalAccessModal({
   const avatarUrl = user?.user_metadata?.avatar_url as string | undefined;
 
   const handleClose = () => {
-    setError(null);
-    setPreview(null);
-    setPartnerCode("");
     clearAuthError();
     onClose();
-  };
-
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (partnerCode.trim().length < 3) {
-      setError("Enter a restaurant partner code (at least 3 characters).");
-      return;
-    }
-    setError(null);
-    setPreview(preparePortalAccessPreview(selectedPortal, partnerCode));
   };
 
   return (
@@ -141,7 +82,7 @@ export function PortalAccessModal({
         <p className="mt-1.5 text-[14px] text-[#5C544D]">
           {user
             ? "Your Google account session is active."
-            : "Sign in with Google or access your restaurant's operational portal."}
+            : "Sign in with your authorized Google account to open your private restaurant asset portal."}
         </p>
 
         {/* Primary Google Authentication Section */}
@@ -221,109 +162,6 @@ export function PortalAccessModal({
             </div>
           )}
         </div>
-
-        {/* Divider */}
-        <div className="my-5 flex items-center gap-3">
-          <div className="h-px flex-1 bg-[#DFD5C5]" />
-          <span className="text-[11px] font-semibold uppercase tracking-[0.12em] text-[#82786F]">
-            Or Workspace Code
-          </span>
-          <div className="h-px flex-1 bg-[#DFD5C5]" />
-        </div>
-
-        {/* Isolated Partner Code Selector */}
-        <div className="space-y-2">
-          {PORTALS.map((portal) => {
-            const active = selectedPortal === portal.id;
-            return (
-              <button
-                key={portal.id}
-                type="button"
-                onClick={() => {
-                  setSelectedPortal(portal.id);
-                  setPreview(null);
-                }}
-                className={`flex w-full cursor-pointer items-center gap-3.5 rounded-2xl border p-3 text-left transition-all ${
-                  active
-                    ? "border-[#E66B50] bg-[#EDE5D8]"
-                    : "border-[#DFD5C5] bg-[#F5F0E7] hover:bg-[#EDE5D8]/60"
-                }`}
-              >
-                <span
-                  className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl ${
-                    active
-                      ? "bg-[#191817] text-[#F3B34F]"
-                      : "bg-[#FAF7F1] text-[#191817]"
-                  }`}
-                >
-                  {portal.icon}
-                </span>
-                <div>
-                  <p className="font-display text-[13.5px] font-bold text-[#191817]">
-                    {portal.label}
-                  </p>
-                  <p className="text-[11.5px] text-[#5C544D]">
-                    {portal.description}
-                  </p>
-                </div>
-              </button>
-            );
-          })}
-        </div>
-
-        <form onSubmit={handleSubmit} className="mt-4 space-y-3.5" noValidate>
-          <div>
-            <label
-              htmlFor="partner-code-input"
-              className="block text-[12px] font-semibold text-[#24211E]"
-            >
-              Restaurant Partner Code
-            </label>
-            <input
-              id="partner-code-input"
-              type="text"
-              value={partnerCode}
-              onChange={(e) => setPartnerCode(e.target.value)}
-              placeholder="ENTER PARTNER CODE"
-              className="mt-1.5 w-full rounded-2xl border border-[#DFD5C5] bg-[#F5F0E7] px-4 py-2.5 text-[13.5px] uppercase tracking-wider text-[#191817] placeholder:normal-case placeholder:tracking-normal placeholder:text-[#82786F] focus:border-[#E66B50] focus:outline-none"
-            />
-          </div>
-
-          {error && (
-            <p
-              role="alert"
-              className="rounded-xl bg-[#E66B50]/12 px-3.5 py-2 text-[12.5px] font-medium text-[#B73E24]"
-            >
-              {error}
-            </p>
-          )}
-
-          {preview ? (
-            <div className="rounded-2xl border border-[#DFD5C5] bg-[#EDE5D8]/75 p-3.5 text-[12.5px] text-[#24211E]">
-              <p className="font-semibold text-[#191817]">
-                Frontend Presentation Ready
-              </p>
-              <p className="mt-1 text-[12px] leading-relaxed text-[#5C544D]">
-                {preview.message}
-              </p>
-            </div>
-          ) : (
-            <div className="flex items-start gap-2 rounded-2xl bg-[#EDE5D8]/75 px-3 py-2 text-[11.5px] text-[#5C544D]">
-              <Info className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#E66B50]" aria-hidden="true" />
-              <span>
-                Partner code lookup is an isolated frontend presentation in{" "}
-                <code>src/lib/integrations.ts</code>.
-              </span>
-            </div>
-          )}
-
-          <button
-            type="submit"
-            className="w-full cursor-pointer rounded-full bg-[#191817] px-6 py-3 text-[13.5px] font-semibold text-[#FAF7F1] transition-colors hover:bg-[#2E2A27]"
-          >
-            Continue to Portal Presentation
-          </button>
-        </form>
       </div>
     </div>
   );

@@ -3,16 +3,15 @@
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { Menu, X, ArrowUpRight, LogOut } from "lucide-react";
-import { NAV_LINKS } from "@/data/foodbliz";
+import { FOODBLIZ_WHATSAPP_URL, NAV_LINKS } from "@/data/foodbliz";
 import { BrandMark } from "./BrandMark";
 import { useAuth } from "./AuthProvider";
 
 interface NavbarProps {
   onOpenLogin: () => void;
-  onOpenDemo: () => void;
 }
 
-export function Navbar({ onOpenLogin, onOpenDemo }: NavbarProps) {
+export function Navbar({ onOpenLogin }: NavbarProps) {
   const { user, signOut } = useAuth();
   const [scrolled, setScrolled] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -113,9 +112,10 @@ export function Navbar({ onOpenLogin, onOpenDemo }: NavbarProps) {
             </button>
           )}
 
-          <button
-            type="button"
-            onClick={onOpenDemo}
+          <a
+            href={FOODBLIZ_WHATSAPP_URL}
+            target="_blank"
+            rel="noopener noreferrer"
             className="group inline-flex cursor-pointer items-center gap-1.5 rounded-full bg-[#E66B50] px-5 py-2.5 text-[14px] font-semibold text-[#FAF7F1] shadow-[0_10px_22px_-10px_rgba(230,107,80,0.65)] transition-all duration-200 hover:bg-[#D4583D] hover:shadow-[0_14px_26px_-10px_rgba(230,107,80,0.8)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#191817]"
           >
             <span>Get Started</span>
@@ -123,7 +123,7 @@ export function Navbar({ onOpenLogin, onOpenDemo }: NavbarProps) {
               className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
               aria-hidden="true"
             />
-          </button>
+          </a>
         </div>
 
         {/* Mobile Menu Trigger */}
@@ -192,16 +192,15 @@ export function Navbar({ onOpenLogin, onOpenDemo }: NavbarProps) {
                 Login
               </button>
             )}
-            <button
-              type="button"
-              onClick={() => {
-                setMobileOpen(false);
-                onOpenDemo();
-              }}
+            <a
+              href={FOODBLIZ_WHATSAPP_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              onClick={() => setMobileOpen(false)}
               className="flex min-h-[44px] flex-1 cursor-pointer items-center justify-center rounded-full bg-[#E66B50] px-5 text-[14px] font-semibold text-[#FAF7F1] transition-colors hover:bg-[#D4583D]"
             >
               Get Started
-            </button>
+            </a>
           </div>
         </div>
       )}

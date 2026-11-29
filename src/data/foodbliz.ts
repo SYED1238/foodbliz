@@ -145,3 +145,7 @@ export const HOW_IT_WORKS_STEPS: ProcessStep[] = [
       "Coordinate kitchen preparation and delivery riders while building direct guest loyalty.",
   },
 ];
+
+export const FOODBLIZ_WHATSAPP_NUMBER = "917676753683";
+export const FOODBLIZ_WHATSAPP_URL =
+  "https://wa.me/917676753683?text=Hi%20FoodBliz%2C%20I%20would%20like%20to%20book%20a%20demo%20and%20get%20started%20with%20my%20restaurant%20platform.";

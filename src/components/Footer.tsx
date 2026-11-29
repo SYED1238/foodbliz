@@ -4,13 +4,13 @@ import React from "react";
 import Link from "next/link";
 import { BrandMark } from "./BrandMark";
 import { SectionContainer } from "./SectionContainer";
+import { FOODBLIZ_WHATSAPP_URL } from "@/data/foodbliz";
 
 interface FooterProps {
-  onOpenDemo: () => void;
   onOpenLogin: () => void;
 }
 
-export function Footer({ onOpenDemo, onOpenLogin }: FooterProps) {
+export function Footer({ onOpenLogin }: FooterProps) {
   return (
     <footer className="mt-8 border-t border-[#DFD5C5] bg-[#EDE5D8] text-[#24211E] sm:mt-12">
       <SectionContainer className="py-10 sm:py-16">
@@ -156,22 +156,24 @@ export function Footer({ onOpenDemo, onOpenLogin }: FooterProps) {
               </h3>
               <ul className="mt-4 space-y-3 text-[14px]">
                 <li>
-                  <button
-                    type="button"
-                    onClick={onOpenDemo}
+                  <a
+                    href={FOODBLIZ_WHATSAPP_URL}
+                    target="_blank"
+                    rel="noopener noreferrer"
                     className="cursor-pointer font-medium text-[#24211E] transition-colors hover:text-[#E66B50]"
                   >
                     Contact
-                  </button>
+                  </a>
                 </li>
                 <li>
-                  <button
-                    type="button"
-                    onClick={onOpenDemo}
+                  <a
+                    href={FOODBLIZ_WHATSAPP_URL}
+                    target="_blank"
+                    rel="noopener noreferrer"
                     className="cursor-pointer font-medium text-[#24211E] transition-colors hover:text-[#E66B50]"
                   >
                     Book a Demo
-                  </button>
+                  </a>
                 </li>
                 <li>
                   <button

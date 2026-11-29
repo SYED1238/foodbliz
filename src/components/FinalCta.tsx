@@ -4,12 +4,9 @@ import React from "react";
 import { ArrowUpRight } from "lucide-react";
 import { SectionContainer } from "./SectionContainer";
 import { Reveal } from "./Reveal";
+import { FOODBLIZ_WHATSAPP_URL } from "@/data/foodbliz";
 
-interface FinalCtaProps {
-  onOpenDemo: () => void;
-}
-
-export function FinalCta({ onOpenDemo }: FinalCtaProps) {
+export function FinalCta() {
   return (
     <SectionContainer className="py-6 sm:py-14 lg:py-16">
       <Reveal>
@@ -27,9 +24,10 @@ export function FinalCta({ onOpenDemo }: FinalCtaProps) {
           </p>
 
           <div className="mt-6 flex flex-wrap items-center justify-center gap-4 sm:mt-9">
-            <button
-              type="button"
-              onClick={onOpenDemo}
+            <a
+              href={FOODBLIZ_WHATSAPP_URL}
+              target="_blank"
+              rel="noopener noreferrer"
               className="group inline-flex min-h-[46px] cursor-pointer items-center gap-2 rounded-full bg-[#E66B50] px-7 py-3 text-[14px] font-semibold text-[#FAF7F1] shadow-[0_16px_34px_-12px_rgba(230,107,80,0.7)] transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#D4583D] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F3B34F] sm:min-h-[52px] sm:px-8 sm:py-3.5 sm:text-[15px]"
             >
               <span>Let&apos;s Get Started</span>
@@ -37,7 +35,7 @@ export function FinalCta({ onOpenDemo }: FinalCtaProps) {
                 className="h-4.5 w-4.5 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
                 aria-hidden="true"
               />
-            </button>
+            </a>
           </div>
         </div>
       </Reveal>

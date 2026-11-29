@@ -1,15 +1,11 @@
 import React from "react";
 import Image from "next/image";
 import { ArrowRight, Check, ShieldCheck } from "lucide-react";
-import { WHY_FOODBLIZ_POINTS } from "@/data/foodbliz";
+import { FOODBLIZ_WHATSAPP_URL, WHY_FOODBLIZ_POINTS } from "@/data/foodbliz";
 import { SectionContainer } from "./SectionContainer";
 import { Reveal } from "./Reveal";
 
-interface WhyFoodBlizProps {
-  onOpenDemo: () => void;
-}
-
-export function WhyFoodBliz({ onOpenDemo }: WhyFoodBlizProps) {
+export function WhyFoodBliz() {
   return (
     <SectionContainer id="about" className="py-10 sm:py-20 lg:py-24">
       <div className="grid grid-cols-1 items-center gap-5 sm:gap-8 lg:grid-cols-12 lg:gap-10">
@@ -49,14 +45,15 @@ export function WhyFoodBliz({ onOpenDemo }: WhyFoodBlizProps) {
               </ul>
 
               <div className="mt-5 flex flex-wrap items-center gap-3 sm:mt-8">
-                <button
-                  type="button"
-                  onClick={onOpenDemo}
+                <a
+                  href={FOODBLIZ_WHATSAPP_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
                   className="inline-flex min-h-[42px] cursor-pointer items-center gap-2 rounded-full bg-[#191817] px-5 py-2 text-[13px] font-semibold text-[#FAF7F1] transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#2E2A27] sm:min-h-[46px] sm:px-6 sm:py-2.5 sm:text-[14px]"
                 >
                   <span>Build Your Platform</span>
                   <ArrowRight className="h-4 w-4 text-[#F3B34F]" aria-hidden="true" />
-                </button>
+                </a>
               </div>
             </div>
           </Reveal>
