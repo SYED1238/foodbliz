@@ -33,7 +33,7 @@ export function Footer({ onOpenLogin }: FooterProps) {
               controls, and rider workflows.
             </p>
 
-            {/* Social Media Links */}
+            {/* Social Media Links — temporarily hidden until official handles are added
             <div className="mt-6 flex items-center gap-3">
               <a
                 href="https://instagram.com"
@@ -106,6 +106,7 @@ export function Footer({ onOpenLogin }: FooterProps) {
                 </svg>
               </a>
             </div>
+            */}
           </div>
 
           {/* Navigation Columns */}
